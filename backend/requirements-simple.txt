@@ -1,0 +1,15 @@
+# Core dependencies
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+
+# Manim
+manim==0.19.0
+
+# Video processing
+ffmpeg-python
+
+# API utilities
+pydantic
+pydantic-settings

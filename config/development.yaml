@@ -1,0 +1,75 @@
+# Development Environment Configuration
+app:
+  name: "MPC Engine Development"
+  version: "1.0.0-dev"
+  debug: true
+  environment: "development"
+  
+database:
+  host: "postgres-dev"
+  port: 5432
+  name: "mpc_engine_dev"
+  user: "dev_user"
+  password: "dev_password"
+  pool_size: 5
+  max_overflow: 10
+  echo_sql: true
+  
+redis:
+  host: "redis-dev"
+  port: 6379
+  password: null
+  db: 0
+  max_connections: 20
+  
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+  cors_credentials: true
+  
+security:
+  secret_key: "development-secret-key-change-in-production"
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  
+manim:
+  quality: "low_quality"
+  output_dir: "/app/backend/static/videos"
+  cache_enabled: true
+  max_cache_size: "1GB"
+  
+logging:
+  level: "DEBUG"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "/app/backend/logs/development.log"
+  rotation: "midnight"
+  retention: 7
+  
+celery:
+  broker_url: "redis://redis-dev:6379/0"
+  result_backend: "redis://redis-dev:6379/0"
+  task_serializer: "json"
+  accept_content: ["json"]
+  result_serializer: "json"
+  timezone: "UTC"
+  
+email:
+  smtp_host: "mailhog-dev"
+  smtp_port: 1025
+  smtp_user: null
+  smtp_password: null
+  smtp_tls: false
+  from_email: "noreply@mpcengine.dev"
+  
+monitoring:
+  enabled: false
+  sentry_dsn: null
+  prometheus_enabled: false
+  
+file_upload:
+  max_size: "10MB"
+  allowed_extensions: [".png", ".jpg", ".jpeg", ".gif", ".pdf"]
+  upload_dir: "/app/backend/uploads"

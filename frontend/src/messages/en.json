@@ -1,0 +1,181 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error occurred",
+    "back": "Back",
+    "next": "Next",
+    "getStarted": "Get Started",
+    "learnMore": "Learn More",
+    "explore": "Explore",
+    "home": "Home",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "logout": "Logout",
+    "welcome": "Welcome"
+  },
+  "navigation": {
+    "home": "Home",
+    "allAnimations": "All Animations",
+    "physics": "Physics",
+    "chemistry": "Chemistry",
+    "statistics": "Statistics",
+    "calculus": "Calculus",
+    "fourier": "Fourier",
+    "mathematics": "Mathematics",
+    "linearAlgebra": "Linear Algebra"
+  },
+  "hero": {
+    "title": "MPC Engine",
+    "subtitle": "Interactive Mathematical Animations for Education",
+    "description": "Create stunning visualizations for mathematics, physics, and chemistry concepts. Powered by Manim, the animation engine used by 3Blue1Brown.",
+    "browseEngines": "Browse All Engines",
+    "quickStudio": "Quick Animation Studio",
+    "stats": {
+      "animationTypes": "Animation Types",
+      "subjectAreas": "Subject Areas",
+      "customizations": "Customizations"
+    }
+  },
+  "features": {
+    "title": "Powerful Educational Animations",
+    "description": "Create professional-quality animations for your lessons with our intuitive interface",
+    "statistics": {
+      "title": "Statistics & Probability",
+      "description": "Interactive visualizations for statistical concepts from basic to advanced",
+      "examples": ["Distributions", "Hypothesis Testing", "Regression Analysis", "Bayesian Inference"]
+    },
+    "calculus": {
+      "title": "Calculus",
+      "description": "Visualize limits, derivatives, and integrals with dynamic animations",
+      "examples": ["Limits & Continuity", "Differentiation", "Integration", "Series"]
+    },
+    "fourier": {
+      "title": "Fourier Analysis",
+      "description": "Explore frequency domain transformations and signal processing",
+      "examples": ["Fourier Series", "FFT Visualization", "Epicycles", "Wave Synthesis"]
+    },
+    "physics": {
+      "title": "Physics",
+      "description": "Bring physics concepts to life with interactive simulations",
+      "examples": ["Projectile Motion", "Simple Pendulum", "Spring-Mass Systems", "Wave Motion"]
+    },
+    "chemistry": {
+      "title": "Chemistry",
+      "description": "Animate molecular structures and chemical reactions",
+      "examples": ["Molecular Orbitals", "Chemical Bonding", "Gas Laws", "Periodic Table"]
+    },
+    "newStatistics": {
+      "title": "Introducing Statistics & Probability Engine",
+      "description": "Comprehensive statistical visualizations from basic descriptive statistics to advanced university-level topics",
+      "features": {
+        "distributions": "20+ Distributions",
+        "hypothesisTesting": "Hypothesis Testing",
+        "regression": "Regression Analysis",
+        "monteCarlo": "Monte Carlo"
+      },
+      "exploreModule": "Explore Statistics Module"
+    },
+    "whyChoose": {
+      "title": "Why Choose MPC Engine?",
+      "professional": {
+        "title": "Professional Quality",
+        "description": "Studio-grade animations powered by Manim"
+      },
+      "realtime": {
+        "title": "Real-time Parameters",
+        "description": "Adjust animations on the fly with intuitive controls"
+      },
+      "educational": {
+        "title": "Educational Focus",
+        "description": "Designed specifically for teaching and learning"
+      }
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome Back",
+      "email": "Email Address",
+      "password": "Password",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "••••••••",
+      "signingIn": "Signing in...",
+      "signIn": "Sign In",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign up",
+      "invalidCredentials": "Invalid email or password"
+    },
+    "register": {
+      "title": "Create Account",
+      "username": "Username",
+      "email": "Email Address",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "creating": "Creating account...",
+      "createAccount": "Create Account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    }
+  },
+  "studio": {
+    "title": "Animation Studio",
+    "selectAnimation": "Select Animation",
+    "animationParameters": "Animation Parameters",
+    "welcome": {
+      "title": "Welcome to Animation Studio",
+      "description": "Select an animation from the left to get started"
+    }
+  },
+  "footer": {
+    "copyright": "© 2025 MPC Engine. Educational Animation Platform.",
+    "physics": "© 2025 MPC Engine. Interactive Physics Education Platform."
+  },
+  "physics": {
+    "title": "Interactive Physics",
+    "subtitle": "Animations",
+    "description": "Explore physics concepts from mechanics to quantum theory with interactive, customizable animations designed for educational excellence.",
+    "loadingStudio": "🚀 Loading Physics Studio..."
+  },
+  "linearAlgebra": {
+    "title": "Linear Algebra",
+    "subtitle": "Matrix Visualizations",
+    "description": "Explore the beauty of linear algebra through interactive matrix transformations, vector spaces, and geometric interpretations.",
+    "loadingStudio": "🔢 Loading Linear Algebra Studio...",
+    "exploreMatrices": "Explore Matrices",
+    "learnTransformations": "Learn Transformations",
+    "features": "Linear Algebra Features",
+    "featuresDescription": "Discover the power of linear algebra through interactive visualizations and real-time matrix manipulations.",
+    "matrixOperations": "Matrix Operations",
+    "matrixOperationsDesc": "See matrix multiplication, addition, and inverse operations step by step",
+    "vectorSpaces": "Vector Spaces",
+    "vectorSpacesDesc": "Explore span, basis, and linear independence in vector spaces",
+    "eigenvalues": "Eigenvalues & Eigenvectors",
+    "eigenvaluesDesc": "Discover the fundamental concepts of eigendecomposition",
+    "transformations": "Linear Transformations",
+    "transformationsDesc": "Watch how matrices transform vectors and change geometric shapes",
+    "systems": "Linear Systems",
+    "systemsDesc": "Solve systems of linear equations with visual methods",
+    "decomposition": "Matrix Decomposition",
+    "decompositionDesc": "Learn LU, QR, SVD and other matrix factorization techniques",
+    "explore": "Explore",
+    "interactivePreview": "Interactive Matrix Preview",
+    "previewDescription": "Experience real-time matrix manipulation with instant visual feedback",
+    "studio": "Linear Algebra Studio",
+    "studioDescription": "Create and manipulate matrices in real-time with our interactive studio environment",
+    "quickPresets": "Quick Transformation Presets",
+    "educationalNotes": "Educational Notes",
+    "matrixTransformations": "Matrix Transformations",
+    "transformationsNote": "Every matrix represents a linear transformation that can stretch, rotate, or skew space in predictable ways.",
+    "eigenvaluesTitle": "Eigenvalues & Eigenvectors",
+    "eigenvaluesNote": "Eigenvalues reveal the fundamental directions and scaling factors that remain unchanged under transformation.",
+    "animations": {
+      "matrixMultiplication": "Matrix Multiplication",
+      "determinant": "Determinant Visualization",
+      "eigendecomposition": "Eigenvalue Decomposition",
+      "linearTransformation": "Linear Transformation",
+      "vectorSpan": "Vector Span",
+      "gaussianElimination": "Gaussian Elimination",
+      "svdDecomposition": "SVD Decomposition",
+      "qrDecomposition": "QR Decomposition"
+    }
+  }
+}

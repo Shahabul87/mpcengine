@@ -1,0 +1,90 @@
+# Staging Environment Configuration
+app:
+  name: "MPC Engine Staging"
+  version: "1.0.0-staging"
+  debug: false
+  environment: "staging"
+  
+database:
+  host: "postgres-staging"
+  port: 5432
+  name: "${POSTGRES_DB}"
+  user: "${POSTGRES_USER}"
+  password: "${POSTGRES_PASSWORD}"
+  pool_size: 10
+  max_overflow: 20
+  echo_sql: false
+  
+redis:
+  host: "redis-staging"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+  max_connections: 50
+  
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "${STAGING_FRONTEND_URL}"
+  cors_credentials: true
+  
+security:
+  secret_key: "${SECRET_KEY}"
+  algorithm: "HS256"
+  access_token_expire_minutes: 60
+  
+manim:
+  quality: "medium_quality"
+  output_dir: "/app/backend/static/videos"
+  cache_enabled: true
+  max_cache_size: "5GB"
+  
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s"
+  file: "/app/backend/logs/staging.log"
+  rotation: "midnight"
+  retention: 30
+  
+celery:
+  broker_url: "redis://:${REDIS_PASSWORD}@redis-staging:6379/0"
+  result_backend: "redis://:${REDIS_PASSWORD}@redis-staging:6379/0"
+  task_serializer: "json"
+  accept_content: ["json"]
+  result_serializer: "json"
+  timezone: "UTC"
+  worker_concurrency: 2
+  
+email:
+  smtp_host: "${SMTP_HOST}"
+  smtp_port: 587
+  smtp_user: "${SMTP_USER}"
+  smtp_password: "${SMTP_PASSWORD}"
+  smtp_tls: true
+  from_email: "staging@mpcengine.com"
+  
+monitoring:
+  enabled: true
+  sentry_dsn: "${SENTRY_DSN}"
+  prometheus_enabled: true
+  prometheus_port: 8080
+  
+rate_limiting:
+  enabled: true
+  default_rate: "100/minute"
+  burst_rate: "200/minute"
+  
+file_upload:
+  max_size: "50MB"
+  allowed_extensions: [".png", ".jpg", ".jpeg", ".gif", ".pdf", ".mp4"]
+  upload_dir: "/app/backend/uploads"
+  
+performance:
+  cache_ttl: 3600
+  max_workers: 4
+  keepalive_timeout: 65
+  
+testing:
+  load_testing_enabled: true
+  security_scanning_enabled: true

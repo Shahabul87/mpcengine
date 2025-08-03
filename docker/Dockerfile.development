@@ -1,0 +1,85 @@
+# Development Dockerfile - Optimized for development speed and debugging
+FROM python:3.11-slim as backend-dev
+
+# Install system dependencies for development
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    git \
+    ffmpeg \
+    cairo-dev \
+    pango1.0-tools \
+    pkg-config \
+    libcairo2-dev \
+    libpango1.0-dev \
+    libgirepository1.0-dev \
+    python3-dev \
+    python3-pip \
+    texlive-latex-base \
+    texlive-latex-extra \
+    texlive-fonts-recommended \
+    texlive-fonts-extra \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/backend
+
+# Install Python dependencies with development tools
+COPY backend/requirements.txt .
+COPY backend/requirements-dev.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+# Install development tools
+RUN pip install \
+    pytest \
+    pytest-asyncio \
+    pytest-mock \
+    black \
+    isort \
+    flake8 \
+    mypy \
+    pre-commit \
+    debugpy
+
+# Copy source code
+COPY backend/ .
+
+# Create development user
+RUN useradd -m -u 1000 devuser && chown -R devuser:devuser /app
+USER devuser
+
+# Expose port for debugging
+EXPOSE 8000 5678
+
+# Development command with hot reload and debugging
+CMD ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "--wait-for-client", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+# Frontend Development Stage
+FROM node:18-alpine as frontend-dev
+
+WORKDIR /app/frontend
+
+# Install dependencies
+COPY frontend/package*.json ./
+RUN npm ci
+
+# Install development tools
+RUN npm install -g \
+    @next/bundle-analyzer \
+    typescript \
+    eslint \
+    prettier
+
+# Copy source code
+COPY frontend/ .
+
+# Create development user
+RUN addgroup -g 1000 devgroup && adduser -D -u 1000 -G devgroup devuser
+RUN chown -R devuser:devgroup /app
+USER devuser
+
+# Expose port
+EXPOSE 3000
+
+# Development command with hot reload
+CMD ["npm", "run", "dev"]

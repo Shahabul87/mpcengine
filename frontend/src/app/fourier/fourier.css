@@ -1,0 +1,221 @@
+/* Fourier-specific styles */
+
+/* Custom slider styles for frequency/amplitude controls */
+.fourier-slider::-webkit-slider-thumb {
+  appearance: none;
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  cursor: pointer;
+  border: 3px solid #1E293B;
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+  transition: all 0.2s ease;
+}
+
+.fourier-slider::-webkit-slider-thumb:hover {
+  background: linear-gradient(135deg, #2563EB, #7C3AED);
+  box-shadow: 0 6px 12px rgba(59, 130, 246, 0.5);
+  transform: scale(1.1);
+}
+
+.fourier-slider::-webkit-slider-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #374151, #4B5563);
+  border: 1px solid #6B7280;
+}
+
+.fourier-slider::-moz-range-thumb {
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  cursor: pointer;
+  border: 3px solid #1E293B;
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.fourier-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #374151, #4B5563);
+  border: 1px solid #6B7280;
+}
+
+/* Wave animation effect for backgrounds */
+.wave-background {
+  background: linear-gradient(-45deg, #1e1b4b, #312e81, #1e40af, #1d4ed8);
+  background-size: 400% 400%;
+  animation: waveGradient 15s ease infinite;
+}
+
+@keyframes waveGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Pulsing effect for active elements */
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  from {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+  }
+  to {
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+  }
+}
+
+/* Frequency visualization bars */
+.frequency-bar {
+  background: linear-gradient(180deg, #10B981, #059669);
+  transition: height 0.1s ease-out;
+  border-radius: 2px 2px 0 0;
+}
+
+.frequency-bar:nth-child(2n) {
+  background: linear-gradient(180deg, #3B82F6, #2563EB);
+}
+
+.frequency-bar:nth-child(3n) {
+  background: linear-gradient(180deg, #8B5CF6, #7C3AED);
+}
+
+/* Interactive canvas overlay */
+.canvas-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.1) 100%);
+}
+
+/* Scene card hover effects */
+.scene-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+}
+
+.scene-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.scene-card.selected {
+  box-shadow: 0 0 0 2px #3B82F6, 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+/* Parameter control groups */
+.parameter-group {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.parameter-group:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Video player enhancements */
+.video-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.video-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent 0%, rgba(59, 130, 246, 0.1) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Loading animations */
+.fourier-loading {
+  position: relative;
+}
+
+.fourier-loading::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 3px solid transparent;
+  border-top: 3px solid #3B82F6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Mathematical notation styling */
+.math-notation {
+  font-family: 'KaTeX_Math', 'Times New Roman', serif;
+  font-style: italic;
+}
+
+/* Responsive grid for parameter controls */
+@media (max-width: 768px) {
+  .fourier-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .parameter-group {
+    padding: 1rem;
+  }
+}
+
+/* Dark theme adjustments */
+.dark .fourier-slider::-webkit-slider-track {
+  background: linear-gradient(90deg, #1F2937, #374151);
+}
+
+.dark .scene-card {
+  background: rgba(17, 24, 39, 0.8);
+}
+
+.dark .parameter-group {
+  background: rgba(17, 24, 39, 0.6);
+}
+
+/* Accessibility improvements */
+.fourier-slider:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+.scene-card:focus {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+  .wave-background {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .scene-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+}

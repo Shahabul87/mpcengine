@@ -1,0 +1,81 @@
+# Staging Dockerfile - Production-like build with staging optimizations
+FROM python:3.11-slim as backend-base
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    ffmpeg \
+    cairo-dev \
+    pango1.0-tools \
+    pkg-config \
+    libcairo2-dev \
+    libpango1.0-dev \
+    libgirepository1.0-dev \
+    python3-dev \
+    texlive-latex-base \
+    texlive-latex-extra \
+    texlive-fonts-recommended \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/backend
+
+# Install Python dependencies
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Install staging-specific tools
+RUN pip install \
+    pytest \
+    pytest-cov \
+    locust \
+    sentry-sdk
+
+# Copy source code
+COPY backend/ .
+
+# Run tests and security checks
+RUN python -m pytest tests/ --cov=app --cov-report=xml
+RUN python -m bandit -r app/
+
+# Create non-root user
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8000
+
+# Staging command with Gunicorn
+CMD ["gunicorn", "app.main:app", "-w", "2", "-k", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8000", "--access-logfile", "-", "--error-logfile", "-", "--log-level", "info"]
+
+# Frontend Staging Build
+FROM node:18-alpine as frontend-build
+
+WORKDIR /app/frontend
+
+# Install dependencies
+COPY frontend/package*.json ./
+RUN npm ci --only=production
+
+# Copy source code and build
+COPY frontend/ .
+RUN npm run build
+RUN npm run test -- --watchAll=false
+
+# Production nginx stage for frontend
+FROM nginx:alpine as frontend-staging
+
+# Copy built assets
+COPY --from=frontend-build /app/frontend/.next/static /usr/share/nginx/html/_next/static
+COPY --from=frontend-build /app/frontend/public /usr/share/nginx/html
+
+# Copy nginx configuration
+COPY docker/nginx/staging.conf /etc/nginx/conf.d/default.conf
+
+# Add security headers
+RUN echo 'add_header X-Frame-Options "SAMEORIGIN" always;' >> /etc/nginx/conf.d/security.conf && \
+    echo 'add_header X-Content-Type-Options "nosniff" always;' >> /etc/nginx/conf.d/security.conf && \
+    echo 'add_header X-XSS-Protection "1; mode=block" always;' >> /etc/nginx/conf.d/security.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

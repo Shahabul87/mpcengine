@@ -1,0 +1,223 @@
+version: '3.8'
+
+services:
+  # Staging Database
+  postgres-staging:
+    image: postgres:15-alpine
+    container_name: mpc-postgres-staging
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_staging_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+      - ./database/staging-seed.sql:/docker-entrypoint-initdb.d/99-seed.sql
+    networks:
+      - mpc-staging-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Staging Redis
+  redis-staging:
+    image: redis:7-alpine
+    container_name: mpc-redis-staging
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_staging_data:/data
+      - ./config/redis/staging.conf:/usr/local/etc/redis/redis.conf
+    networks:
+      - mpc-staging-network
+    command: redis-server /usr/local/etc/redis/redis.conf
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Staging Backend
+  backend-staging:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.staging
+      target: backend-base
+    container_name: mpc-backend-staging
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-staging:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis-staging:6379
+      API_BASE_URL: ${STAGING_API_URL}
+      MANIM_QUALITY: medium_quality
+      LOG_LEVEL: info
+      SENTRY_DSN: ${SENTRY_DSN}
+      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis-staging:6379/0
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis-staging:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      - staging_static_files:/app/backend/static
+      - staging_logs:/app/backend/logs
+    networks:
+      - mpc-staging-network
+    depends_on:
+      postgres-staging:
+        condition: service_healthy
+      redis-staging:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # Staging Frontend
+  frontend-staging:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.staging
+      target: frontend-staging
+    container_name: mpc-frontend-staging
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${STAGING_API_URL}/api/v1
+    ports:
+      - "80:80"
+    volumes:
+      - staging_nginx_logs:/var/log/nginx
+    networks:
+      - mpc-staging-network
+    depends_on:
+      - backend-staging
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Staging Celery Worker
+  celery-worker-staging:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.staging
+      target: backend-base
+    container_name: mpc-celery-worker-staging
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-staging:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis-staging:6379
+      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis-staging:6379/0
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis-staging:6379/0
+      SENTRY_DSN: ${SENTRY_DSN}
+    volumes:
+      - staging_static_files:/app/backend/static
+      - staging_logs:/app/backend/logs
+    networks:
+      - mpc-staging-network
+    depends_on:
+      postgres-staging:
+        condition: service_healthy
+      redis-staging:
+        condition: service_healthy
+    command: celery -A app.workers worker --loglevel=info --concurrency=2
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Staging Monitoring - Prometheus
+  prometheus-staging:
+    image: prom/prometheus:latest
+    container_name: mpc-prometheus-staging
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/staging.yml:/etc/prometheus/prometheus.yml
+      - prometheus_staging_data:/prometheus
+    networks:
+      - mpc-staging-network
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+
+  # Staging Monitoring - Grafana
+  grafana-staging:
+    image: grafana/grafana:latest
+    container_name: mpc-grafana-staging
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_staging_data:/var/lib/grafana
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+    networks:
+      - mpc-staging-network
+    depends_on:
+      - prometheus-staging
+    restart: unless-stopped
+
+  # Staging Load Testing
+  locust-staging:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.staging
+      target: backend-base
+    container_name: mpc-locust-staging
+    environment:
+      LOCUST_HOST: http://backend-staging:8000
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./tests/load:/mnt/locust
+    networks:
+      - mpc-staging-network
+    depends_on:
+      - backend-staging
+    command: locust -f /mnt/locust/locustfile.py --host=http://backend-staging:8000
+    restart: unless-stopped
+
+volumes:
+  postgres_staging_data:
+  redis_staging_data:
+  staging_static_files:
+  staging_logs:
+  staging_nginx_logs:
+  prometheus_staging_data:
+  grafana_staging_data:
+
+networks:
+  mpc-staging-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/16

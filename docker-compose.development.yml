@@ -1,0 +1,181 @@
+version: '3.8'
+
+services:
+  # Development Database
+  postgres-dev:
+    image: postgres:15-alpine
+    container_name: mpc-postgres-dev
+    environment:
+      POSTGRES_DB: mpc_engine_dev
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - mpc-dev-network
+    restart: unless-stopped
+
+  # Development Redis
+  redis-dev:
+    image: redis:7-alpine
+    container_name: mpc-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - mpc-dev-network
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  # Development Backend
+  backend-dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.development
+      target: backend-dev
+    container_name: mpc-backend-dev
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://dev_user:dev_password@postgres-dev:5432/mpc_engine_dev
+      REDIS_URL: redis://redis-dev:6379
+      API_BASE_URL: http://localhost:8000
+      MANIM_QUALITY: low_quality
+      LOG_LEVEL: debug
+      PYTHONPATH: /app/backend
+      CELERY_BROKER_URL: redis://redis-dev:6379/0
+      CELERY_RESULT_BACKEND: redis://redis-dev:6379/0
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debug port
+    volumes:
+      - ./backend:/app/backend
+      - dev_static_files:/app/backend/static
+    networks:
+      - mpc-dev-network
+    depends_on:
+      - postgres-dev
+      - redis-dev
+    restart: unless-stopped
+    develop:
+      watch:
+        - action: sync
+          path: ./backend
+          target: /app/backend
+        - action: rebuild
+          path: ./backend/requirements.txt
+
+  # Development Frontend
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.development
+      target: frontend-dev
+    container_name: mpc-frontend-dev
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_TELEMETRY_DISABLED: 1
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/frontend/node_modules
+      - /app/frontend/.next
+    networks:
+      - mpc-dev-network
+    depends_on:
+      - backend-dev
+    restart: unless-stopped
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/frontend/src
+        - action: rebuild
+          path: ./frontend/package.json
+
+  # Development Celery Worker
+  celery-worker-dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.development
+      target: backend-dev
+    container_name: mpc-celery-worker-dev
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://dev_user:dev_password@postgres-dev:5432/mpc_engine_dev
+      REDIS_URL: redis://redis-dev:6379
+      CELERY_BROKER_URL: redis://redis-dev:6379/0
+      CELERY_RESULT_BACKEND: redis://redis-dev:6379/0
+      PYTHONPATH: /app/backend
+    volumes:
+      - ./backend:/app/backend
+      - dev_static_files:/app/backend/static
+    networks:
+      - mpc-dev-network
+    depends_on:
+      - postgres-dev
+      - redis-dev
+    command: celery -A app.workers worker --loglevel=debug --reload
+    restart: unless-stopped
+
+  # Development Flower (Celery monitoring)
+  flower-dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.development
+      target: backend-dev
+    container_name: mpc-flower-dev
+    environment:
+      CELERY_BROKER_URL: redis://redis-dev:6379/0
+    ports:
+      - "5555:5555"
+    networks:
+      - mpc-dev-network
+    depends_on:
+      - redis-dev
+    command: celery -A app.workers flower --broker=redis://redis-dev:6379/0
+    restart: unless-stopped
+
+  # Development MailHog (Email testing)
+  mailhog-dev:
+    image: mailhog/mailhog:latest
+    container_name: mpc-mailhog-dev
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - mpc-dev-network
+    restart: unless-stopped
+
+  # Development Database Admin
+  pgadmin-dev:
+    image: dpage/pgadmin4:latest
+    container_name: mpc-pgadmin-dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@mpcengine.dev
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_dev_data:/var/lib/pgadmin
+    networks:
+      - mpc-dev-network
+    depends_on:
+      - postgres-dev
+    restart: unless-stopped
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  pgadmin_dev_data:
+  dev_static_files:
+
+networks:
+  mpc-dev-network:
+    driver: bridge

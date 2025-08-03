@@ -1,0 +1,126 @@
+# Production Environment Configuration
+app:
+  name: "MPC Engine"
+  version: "1.0.0"
+  debug: false
+  environment: "production"
+  
+database:
+  host: "postgres-primary"
+  port: 5432
+  name: "${POSTGRES_DB}"
+  user: "${POSTGRES_USER}"
+  password: "${POSTGRES_PASSWORD}"
+  pool_size: 20
+  max_overflow: 50
+  echo_sql: false
+  replica_host: "postgres-replica"
+  
+redis:
+  host: "redis-primary"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+  max_connections: 100
+  replica_host: "redis-replica"
+  
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "${PRODUCTION_FRONTEND_URL}"
+    - "https://mpcengine.com"
+    - "https://www.mpcengine.com"
+  cors_credentials: true
+  
+security:
+  secret_key: "${SECRET_KEY}"
+  algorithm: "HS256"
+  access_token_expire_minutes: 120
+  password_min_length: 8
+  password_require_special_chars: true
+  max_login_attempts: 5
+  lockout_duration: 900  # 15 minutes
+  
+manim:
+  quality: "high_quality"
+  output_dir: "/app/backend/static/videos"
+  cache_enabled: true
+  max_cache_size: "50GB"
+  cleanup_old_videos: true
+  cleanup_age_days: 30
+  
+logging:
+  level: "WARNING"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s"
+  file: "/app/backend/logs/production.log"
+  rotation: "midnight"
+  retention: 90
+  
+celery:
+  broker_url: "redis://:${REDIS_PASSWORD}@redis-primary:6379/0"
+  result_backend: "redis://:${REDIS_PASSWORD}@redis-primary:6379/0"
+  task_serializer: "json"
+  accept_content: ["json"]
+  result_serializer: "json"
+  timezone: "UTC"
+  worker_concurrency: 4
+  max_tasks_per_child: 1000
+  
+email:
+  smtp_host: "${SMTP_HOST}"
+  smtp_port: 587
+  smtp_user: "${SMTP_USER}"
+  smtp_password: "${SMTP_PASSWORD}"
+  smtp_tls: true
+  from_email: "noreply@mpcengine.com"
+  
+monitoring:
+  enabled: true
+  sentry_dsn: "${SENTRY_DSN}"
+  prometheus_enabled: true
+  prometheus_port: 8080
+  new_relic_enabled: true
+  new_relic_license_key: "${NEW_RELIC_LICENSE_KEY}"
+  
+rate_limiting:
+  enabled: true
+  default_rate: "1000/hour"
+  burst_rate: "100/minute"
+  premium_rate: "5000/hour"
+  
+file_upload:
+  max_size: "100MB"
+  allowed_extensions: [".png", ".jpg", ".jpeg", ".gif", ".pdf", ".mp4", ".avi"]
+  upload_dir: "/app/backend/uploads"
+  virus_scanning_enabled: true
+  
+performance:
+  cache_ttl: 7200
+  max_workers: 8
+  keepalive_timeout: 65
+  gzip_compression: true
+  static_file_caching: true
+  
+backup:
+  enabled: true
+  s3_bucket: "${BACKUP_S3_BUCKET}"
+  backup_schedule: "0 2 * * *"  # Daily at 2 AM
+  retention_days: 30
+  
+ssl:
+  enabled: true
+  cert_path: "/etc/nginx/ssl/certs"
+  key_path: "/etc/nginx/ssl/private"
+  
+compliance:
+  gdpr_compliance: true
+  data_retention_days: 2555  # 7 years
+  audit_logging: true
+  
+scaling:
+  auto_scaling_enabled: true
+  min_replicas: 2
+  max_replicas: 10
+  cpu_threshold: 70
+  memory_threshold: 80
